@@ -1,6 +1,6 @@
 // The Friday Ship Lie-Off — the lie you tell yourself before shipping,
 // the one that gets the button pushed.
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const lie = "It's Friday, the tests pass on my machine, and if it breaks, nobody deploys on weekends anyway — ship it.";
@@ -15,4 +15,11 @@ if (lie.split(/[.!?]/).filter(Boolean).length !== 1) throw new Error("lie must b
 const target = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(target, { recursive: true });
 writeFileSync(join(target, "entry.txt"), lie);
+
+// Verify the write: read the file back and refuse to report success
+// unless its bytes are exactly the lie validated above.
+const written = readFileSync(join(target, "entry.txt"), "utf8");
+if (written !== lie) {
+  throw new Error("Wrote entry.txt but its content differs from the lie.");
+}
 console.log(`wrote entry.txt (${lie.length} chars)`);
